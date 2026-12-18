@@ -274,10 +274,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
       <div class="toast" id="wToast" role="status"></div>
     </form>
   </div>
-  <div class="wishes" id="wishList">
-    <div class="wish"><p>Wishing you both a lifetime of love and laughter.</p><small>A dear friend</small></div>
-    <div class="wish"><p>May Allah bless your union with barakah and joy.</p><small>Family</small></div>
-  </div>
+  <div class="wishes" id="wishList"></div>
 </section>
 
 <footer class="end pad">
@@ -525,11 +522,6 @@ rForm.addEventListener('submit',async e=>{
   const wToast = document.getElementById("wToast");
   const wishList = document.getElementById("wishList");
 
-  const defaultWishes = [
-    { name: "A dear friend", message: "Wishing you both a lifetime of love and laughter." },
-    { name: "Family", message: "May Allah bless your union with barakah and joy." }
-  ];
-
   const renderWishes = (items) => {
     wishList.textContent = "";
     items.forEach(({ name, message }) => {
@@ -548,10 +540,6 @@ rForm.addEventListener('submit',async e=>{
   onSnapshot(
     wishesQuery,
     (snapshot) => {
-      if (snapshot.empty) {
-        renderWishes(defaultWishes);
-        return;
-      }
       const items = [];
       snapshot.forEach((doc) => {
         const d = doc.data();
@@ -562,7 +550,7 @@ rForm.addEventListener('submit',async e=>{
           });
         }
       });
-      renderWishes(items.length ? items : defaultWishes);
+      renderWishes(items);
     },
     (err) => {
       console.error("Wish wall listener error:", err);
