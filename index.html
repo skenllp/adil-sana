@@ -264,8 +264,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
 -->
 
 <section class="sec pad rv" style="padding-top:10px">
-  <div class="gcap">Guest book</div><h2>Wishes &amp; Blessings</h2>
-  <div class="wishes">
+  <div class="rs">
+    <div class="gcap">Guest book</div><h2>Wishes &amp; Blessings</h2>
+    <p>Leave a prayer, blessing, or warm wish for Adil &amp; Sana.</p>
+    <form class="form" id="wishForm" novalidate>
+      <label>Your name<input id="wName" autocomplete="name" maxlength="60" placeholder="Your name" required></label>
+      <label>Your blessing or wish<textarea id="wMsg" rows="2" maxlength="280" placeholder="Write a blessing or note for the couple..." required></textarea></label>
+      <button class="pill" id="wSubmit" type="submit">Send Blessing</button>
+      <div class="toast" id="wToast" role="status"></div>
+    </form>
+  </div>
+  <div class="wishes" id="wishList">
     <div class="wish"><p>Wishing you both a lifetime of love and laughter.</p><small>A dear friend</small></div>
     <div class="wish"><p>May Allah bless your union with barakah and joy.</p><small>Family</small></div>
   </div>
@@ -479,6 +488,129 @@ rForm.addEventListener('submit',async e=>{
 });
 }
 })();
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    query,
+    orderBy,
+    limit,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDnPkPtO7goPv1HLuWSIq5p16SwRFsTBTU",
+    authDomain: "qwqwsq.firebaseapp.com",
+    projectId: "qwqwsq",
+    storageBucket: "qwqwsq.firebasestorage.app",
+    messagingSenderId: "162449787144",
+    appId: "1:162449787144:web:b76746a015e2d3b57984bd",
+    measurementId: "G-WNT3NB7W0K"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  try { getAnalytics(app); } catch (_) {}
+  const db = getFirestore(app);
+  const wishesCol = collection(db, "wishes_adil_sana");
+
+  const wishForm = document.getElementById("wishForm");
+  const wName = document.getElementById("wName");
+  const wMsg = document.getElementById("wMsg");
+  const wSubmit = document.getElementById("wSubmit");
+  const wToast = document.getElementById("wToast");
+  const wishList = document.getElementById("wishList");
+
+  const defaultWishes = [
+    { name: "A dear friend", message: "Wishing you both a lifetime of love and laughter." },
+    { name: "Family", message: "May Allah bless your union with barakah and joy." }
+  ];
+
+  const renderWishes = (items) => {
+    wishList.textContent = "";
+    items.forEach(({ name, message }) => {
+      const card = document.createElement("div");
+      card.className = "wish";
+      const p = document.createElement("p");
+      p.textContent = message;
+      const small = document.createElement("small");
+      small.textContent = name;
+      card.append(p, small);
+      wishList.append(card);
+    });
+  };
+
+  const wishesQuery = query(wishesCol, orderBy("createdAt", "desc"), limit(50));
+  onSnapshot(
+    wishesQuery,
+    (snapshot) => {
+      if (snapshot.empty) {
+        renderWishes(defaultWishes);
+        return;
+      }
+      const items = [];
+      snapshot.forEach((doc) => {
+        const d = doc.data();
+        if (d && d.message) {
+          items.push({
+            name: d.name || "Guest",
+            message: d.message
+          });
+        }
+      });
+      renderWishes(items.length ? items : defaultWishes);
+    },
+    (err) => {
+      console.error("Wish wall listener error:", err);
+    }
+  );
+
+  wishForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = wName.value.trim();
+    const message = wMsg.value.trim();
+
+    if (!name) {
+      wToast.className = "toast error";
+      wToast.textContent = "Please enter your name.";
+      wName.focus();
+      return;
+    }
+    if (!message) {
+      wToast.className = "toast error";
+      wToast.textContent = "Please write a blessing or wish.";
+      wMsg.focus();
+      return;
+    }
+
+    wToast.className = "toast";
+    wToast.textContent = "Sending your blessing...";
+    wSubmit.disabled = true;
+    const originalText = wSubmit.textContent;
+    wSubmit.textContent = "Sending...";
+
+    try {
+      await addDoc(wishesCol, {
+        name,
+        message,
+        createdAt: serverTimestamp()
+      });
+      wToast.className = "toast success";
+      wToast.textContent = `JazakAllahu khayran, ${name}! Your blessing has been posted.`;
+      wishForm.reset();
+    } catch (err) {
+      console.error("Wish submission error:", err);
+      wToast.className = "toast error";
+      wToast.textContent = "Could not post your wish right now. Please try again.";
+    } finally {
+      wSubmit.disabled = false;
+      wSubmit.textContent = originalText;
+    }
+  });
 </script>
 </body>
 </html>
