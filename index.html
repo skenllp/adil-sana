@@ -202,7 +202,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
   <div class="gcap">Welcome</div>
   <div class="welcome">“And He placed between you affection and mercy.”</div>
   <div class="vref">Quran 30 : 21</div>
-  <div class="portrait" id="portrait"></div>
   <p class="welcome" style="font-size:20px;margin-top:24px">Today we celebrate the answer to our deepest duas. We request the honour of your presence, in shaa Allah.</p>
 </section> 
 <div class="band" style="background-image:url(assets/band-2.jpg)"></div>
@@ -222,16 +221,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
 </section>
 
 <section class="sec pad rv" style="padding-top:20px">
-  <div class="gcap">Two families</div><h2>With Their Blessings</h2>
-  <div class="fam">
-     <div class="c"><div class="gcap">The groom</div><div class="nm" data-t="groomFull"></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-t="groomParents"></div><div class="of" data-t="groomHome"></div></div>
-    <div class="c"><div class="gcap">The bride</div><div class="nm" data-t="brideFull"></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-t="brideParents"></div><div class="of" data-t="brideHome"></div></div>
-   </div>
+  <div class="gcap">The groom</div>
+  <h2 data-t="groomFull"></h2>
+  <div class="portrait" id="groomPhoto"></div>
+  <div class="fam" style="margin-top:20px">
+    <div class="c">
+      <div data-t="groomParents"></div>
+      <div class="of" data-t="groomHome"></div>
+    </div>
+  </div>
 </section>
 
-<section class="sec pad rv">
-  <div class="gcap">Moments</div><h2>A Few Favourites</h2>
-  <div class="gal" id="gal"></div>
+<section class="sec pad rv" style="padding-top:10px">
+  <div class="gcap">The bride</div>
+  <h2 data-t="brideFull"></h2>
+  <div class="portrait" id="bridePhoto"></div>
+  <div class="fam" style="margin-top:20px">
+    <div class="c">
+      <div data-t="brideParents"></div>
+      <div class="of" data-t="brideHome"></div>
+    </div>
+  </div>
 </section>
 
 <div class="band" style="background-image:url(assets/band-1.jpg)"></div>
@@ -290,8 +300,8 @@ document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=data[el.datase
 const pic=(src,alt)=>{if(src){const i=new Image();i.src=src;i.alt=alt;i.loading='lazy';return i;}
   const d=document.createElement('div');d.className='ph';d.textContent='Photo';return d;};
 const who=C.bride+' & '+C.groom;
-$('#portrait').append(pic(C.portrait,who));
-(C.gallery||[]).forEach(src=>$('#gal').append(pic(src,who)));
+if($('#groomPhoto'))$('#groomPhoto').append(pic(C.groomPhoto,C.groomFull));
+if($('#bridePhoto'))$('#bridePhoto').append(pic(C.bridePhoto,C.brideFull));
 
 /* map */
 if(C.mapUrl)$('#mapLink').href=C.mapUrl;else $('#mapLink').hidden=true;
