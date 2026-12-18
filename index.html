@@ -25,6 +25,7 @@
   --body:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--script:"Pinyon Script",cursive;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{scroll-behavior:smooth}
 html,body{height:100%}
 body{margin:0;background:#e9e3d8;color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:480px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;min-height:100%}
@@ -76,8 +77,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
 .names em{font:400 .6em/1.2 "Pinyon Script",cursive}
 .hdate{font:500 19px/1.25 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-text);margin-top:6px}
 .hline{font:400 19px/1.4 var(--script);color:var(--soft);margin-top:14px;text-wrap:balance}
-.sprig{width:34px;height:52px;margin:20px auto 0;display:block;color:var(--gold)}
-.sdown{margin-top:24px}
+.sdown{margin:26px auto 0;display:inline-flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--gold-text);cursor:pointer}
+.sdown svg{width:20px;height:20px;color:var(--gold);animation:scrollCue 1.8s ease-in-out infinite}
+@keyframes scrollCue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}
 
 /* countdown + date */
 .count{display:flex;justify-content:center;gap:34px;margin-top:16px}
@@ -180,8 +182,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
   <div class="dia in"><i></i><b></b><i></i></div>
   <div class="cap in" data-t="venueShort"></div>
   <div class="hline in">in shaa Allah, we would love to have you with us</div>
-  <svg class="sprig in" viewBox="0 0 34 52" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 51V17a16 16 0 0 1 32 0v34z"/><path d="M17 44V13M17 36c-3-1-6-3-7-6 3 0 6 2 7 4m0-2c3-1 6-3 7-6-3 0-6 2-7 4m0-6c-3-1-5-3-6-6 3 0 5 2 6 4m0-2c3-1 5-3 6-6-3 0-5 2-6 4"/></svg>
-  <div class="cap sdown in">Scroll down</div>
+  <a class="sdown in" href="#countSec" aria-label="Scroll down">
+    <span class="cap">Scroll down</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </a>
 </section>
 
 <section class="sec pad rv" id="countSec">
